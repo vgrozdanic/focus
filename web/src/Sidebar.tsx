@@ -40,7 +40,7 @@ export function Sidebar(props: {
   refreshing: boolean;
   error?: string;
   viewer?: string;
-  claude?: { loggedIn: boolean; plan?: string; model: string };
+  modelUnavailable: boolean;
   selected?: string;
   /** `issue` when the key is an issue's, so the app opens the issue page. */
   onSelect: (key: string, kind?: "issue") => void;
@@ -114,9 +114,9 @@ export function Sidebar(props: {
             <AllPrs list={list} row={row} />
           ))}
       </div>
-      {props.claude && !props.claude.loggedIn && (
+      {props.modelUnavailable && (
         <footer role="alert" className="border-t border-border px-4 py-2 text-[11px] text-warning">
-          Claude CLI is not logged in: guides and questions won't run. Run <code>claude</code> to log in.
+          Default model unavailable. Choose another in Settings.
         </footer>
       )}
     </aside>

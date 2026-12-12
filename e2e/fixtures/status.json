@@ -1,9 +1,9 @@
 {
   "viewer": "octocat",
-  "claude": {
-    "available": true,
-    "loggedIn": true,
-    "plan": "max",
-    "model": "claude-opus-5-5"
-  }
+  "models": [
+    { "id": "claude-code/claude-opus-5-5", "group": "Claude Code", "name": "Claude Opus 5.5" },
+    { "id": "claude-code/claude-sonnet-5", "group": "Claude Code", "name": "Claude Sonnet 5" },
+    { "id": "codex/gpt-6-astra", "group": "Codex", "name": "gpt-6-astra" },
+    { "id": "pi/openai-codex/gpt-6-sol", "group": "Pi", "name": "openai-codex/gpt-6-sol" }
+  ]
 }

@@ -132,7 +132,11 @@ export type Seen = Record<string, { guide?: number; activity?: string; dismissed
 /** An auto-guide rule is on since `since`: PRs that arrive after that get a guide without asking. */
 export type AutoRule = { enabled: boolean; since: string };
 
+/** Model ids are scoped to a local CLI, e.g. pi/openai-codex/gpt-6.3-astra. */
+export type ModelOption = { id: string; group: string; name: string };
+
 export type Settings = {
+  model?: string;
   /**
    * Which review requests reach the inbox: personal ones and those to the listed teams (`org/team-slug`). Requests from
    * any other team come in only once they have a guided review. With `autoGuide.enabled`, these same groups also get
@@ -240,6 +244,7 @@ export type ChatItem =
   | { kind: "tool"; id: string; name: string; args: unknown; status: "running" | "done" | "error"; output?: string };
 
 export type ReviewView = {
+  model?: string;
   key: string;
   conversationId?: number;
   guide: GuideState;

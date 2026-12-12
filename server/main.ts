@@ -13,7 +13,8 @@ import { computeInbox } from "../shared/inbox.ts";
 import { stampRules } from "../shared/auto.ts";
 import type { Settings } from "../shared/types.ts";
 import * as auto from "./auto.ts";
-import { markSeen, seen, settings } from "./local.ts";
+import { DATA_DIR, defaultModel, markSeen, seen, settings } from "./local.ts";
+import { discoverModels } from "./models.ts";
 import * as prStore from "./prStore.ts";
 import { isTrustedLocalRequest } from "./security.ts";
 import { toChat } from "./view.ts";
@@ -43,12 +44,16 @@ app.onError((error, c) => {
   return c.json({ error: error.message }, 500);
 });
 
-app.get("/api/status", async (c) => c.json({ viewer: await gh.viewer(), claude: await agent.claudeStatus() }));
+function validModel(id: unknown) {
+  return catalog.some((option) => option.id === id);
+}
+
+app.get("/api/status", async (c) => c.json({ viewer: await gh.viewer(), models: catalog }));
 
 /** The list, every PR's guide state, the inbox computed from them, and the auto-guide queue. */
 async function prsPayload(list = prStore.get()) {
   const guides = await agent.allGuides();
-  return { ...list, guides, inbox: computeInbox(list, guides, seen.get(), settings.get().inbox), autoQueued: auto.queued(), autoFailed: auto.failed() };
+  return { ...list, defaultModel: defaultModel(), guides, inbox: computeInbox(list, guides, seen.get(), settings.get().inbox), autoQueued: auto.queued(), autoFailed: auto.failed() };
 }
 
 app.get("/api/prs", async (c) => {
@@ -164,7 +169,10 @@ app.get("/api/teams", async (c) => c.json([...(await gh.myTeams())].map(([key, n
 
 app.get("/api/settings", (c) => c.json(settings.get()));
 app.put("/api/settings", async (c) => {
-  settings.set(stampRules(settings.get(), await c.req.json<Settings>()));
+  const next = await c.req.json<Settings>();
+  if (next.model !== undefined && next.model !== settings.get().model && !validModel(next.model))
+    return c.json({ error: "Model unavailable." }, 400);
+  settings.set(stampRules(settings.get(), next));
   return c.json(settings.get());
 });
 /** Starts guides for the PRs already in a group that have none ("Run for existing PRs"). */
@@ -252,6 +260,15 @@ app.get("/api/reviews/:owner/:repo/:number/events", (c) => {
   });
 });
 
+app.post("/api/reviews/:owner/:repo/:number/model", async (c) => {
+  const { owner, repo, number } = c.req.param();
+  const { model, confirmed } = await c.req.json<{ model: string; confirmed?: boolean }>();
+  if (!validModel(model)) return c.json({ error: "Model unavailable." }, 400);
+  if (!(await agent.switchModel(`${owner}/${repo}`, Number(number), model, confirmed === true)))
+    return c.json({ error: "Review changed or busy. Wait for it to finish and try again." }, 409);
+  return c.json({ ok: true });
+});
+
 app.post("/api/reviews/:owner/:repo/:number/guide", async (c) => {
   const { owner, repo, number } = c.req.param();
   await agent.startGuide(prKey(owner, repo, number), `${owner}/${repo}`, Number(number));
@@ -283,12 +300,13 @@ if (!seen.existed) {
   const guides = await agent.allGuides();
   seen.set(Object.fromEntries(Object.entries(guides).flatMap(([key, g]) => (g.finishedAt ? [[key, { guide: g.finishedAt }]] : []))));
 }
-prStore.start(agent.DATA_DIR);
+prStore.start(DATA_DIR);
+const catalog = await discoverModels();
 auto.start();
 await agent.resumeGuides();
 serve({ fetch: app.fetch, port: PORT, hostname: "127.0.0.1" }, () => {
   const url = production ? `http://127.0.0.1:${PORT}` : "http://127.0.0.1:5173";
-  console.log(`Focus: ${url}  (state in ${agent.DATA_DIR})`);
+  console.log(`Focus: ${url}  (state in ${DATA_DIR})`);
   if (production && process.env.FOCUS_NO_OPEN !== "1") openAppWindow(url);
 });
 

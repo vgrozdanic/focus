@@ -24,7 +24,7 @@ const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest("input,
 export function InboxHome(props: {
   list?: PrListView;
   viewer?: string;
-  claude?: { loggedIn: boolean };
+  modelUnavailable: boolean;
   refreshing: boolean;
   error?: string;
   onRefresh: () => void;
@@ -133,9 +133,9 @@ export function InboxHome(props: {
         <span><kbd>e</kbd> mark as read</span>
         <span><kbd>{mod}K</kbd> go to</span>
         <span><kbd>?</kbd> shortcuts</span>
-        {props.claude && !props.claude.loggedIn && (
+        {props.modelUnavailable && (
           <span role="alert" className="text-warning">
-            Claude CLI is not logged in: run <code>claude</code> to log in.
+            Default model unavailable. Choose another in Settings.
           </span>
         )}
         {list.fetchedAt && (

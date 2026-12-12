@@ -1,28 +1,30 @@
 // The review agent, built on Pi Durable. One durable conversation per PR: the guided review is its first run, and
 // the side-panel chat continues in the same conversation, so the agent remembers everything it read.
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { createModels } from "@earendil-works/pi-ai/models";
-import { closeClaudeProcesses, getClaudeStatus } from "@earendil-works/pi-claude-code/src/claude-cli.ts";
-import { claudeCodeEnv, createClaudeCodeProvider } from "@earendil-works/pi-claude-code/src/provider.ts";
+import { closeClaudeProcesses } from "@earendil-works/pi-claude-code/src/claude-cli.ts";
 import {
   type Conversation,
   type ConversationId,
   type ToolExecutionApi,
+  configure,
   createRegistry,
   defineDoc,
   defineExtension,
   defineTool,
   Harness,
+  InboxDoc,
+  LiveDoc,
   section,
 } from "@earendil-works/pi-durable";
 import { openNodeSqliteStorage } from "@earendil-works/pi-durable/storage/sqlite/node";
 import { arr, int, obj, oneOf, opt, str } from "@earendil-works/pi-schema";
-import { chmodSync, mkdirSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { chmodSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { finishedGuide, guideSummary, withLast } from "../shared/guide.ts";
 import type { Guide, GuideState, GuideSummary, PrDetails } from "../shared/types.ts";
 import { fileAt, prDetails, splitPatch } from "./gh.ts";
+import { DATA_DIR, defaultModel } from "./local.ts";
+import { modelRef, models } from "./models.ts";
 
 const ctx = BACKGROUND_CONTEXT;
 
@@ -30,8 +32,6 @@ const ctx = BACKGROUND_CONTEXT;
 export const guideEvents = new EventTarget();
 const guideChanged = (key: string) => guideEvents.dispatchEvent(new CustomEvent("change", { detail: key }));
 
-export const DATA_DIR = process.env.FOCUS_HOME ?? join(homedir(), ".focus");
-export const MODEL = { provider: "claude-code", modelId: process.env.FOCUS_MODEL ?? "claude-opus-5-5" };
 export const GUIDE_MARKER = "<guided-review-request>";
 /** Diffs up to this size go straight into the first prompt; bigger ones are read file by file through tools. */
 const INLINE_PATCH_LIMIT = 150_000;
@@ -40,7 +40,7 @@ const INLINE_PATCH_LIMIT = 150_000;
 // Durable state
 
 /** Which conversation belongs to which PR. */
-const ReviewIndex = defineDoc<{ prs: Record<string, number> }>({
+const ReviewIndex = defineDoc<{ prs: Record<string, ConversationId> }>({
   kind: "focus.index",
   version: 1,
   scope: "session",
@@ -203,14 +203,8 @@ const ReviewExtension = defineExtension({
 // ---------------------------------------------------------------------------------------------------------------
 // Harness
 
-const models = createModels();
-models.setProvider(createClaudeCodeProvider());
 const registry = createRegistry();
 registry.install(ReviewExtension);
-
-process.umask(0o077);
-mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
-chmodSync(DATA_DIR, 0o700);
 
 export const harness = await Harness.open(
   await openNodeSqliteStorage(join(DATA_DIR, "state.sqlite")),
@@ -227,18 +221,10 @@ for (const entry of readdirSync(DATA_DIR, { withFileTypes: true })) {
   if (entry.isFile()) chmodSync(join(DATA_DIR, entry.name), 0o600);
 }
 
-// Discover the account's Claude models in the background; requests work before it finishes.
-void models.refresh({ providers: ["claude-code"] }).catch((error) => console.error("model refresh failed", error));
-
-export async function claudeStatus() {
-  const status = await getClaudeStatus(claudeCodeEnv());
-  return { available: status.available, loggedIn: status.loggedIn, plan: status.plan, model: MODEL.modelId };
-}
-
 export async function conversationFor(key: string): Promise<Conversation | undefined> {
   const index = await harness.snapshot(ReviewIndex, ctx);
   const id = index?.prs[key];
-  return id === undefined ? undefined : harness.conversation(id as unknown as ConversationId, ctx);
+  return id === undefined ? undefined : harness.conversation(id, ctx);
 }
 
 export async function prState(conversation: Conversation): Promise<PrDocValue | undefined> {
@@ -250,36 +236,40 @@ export async function allGuides(): Promise<Record<string, GuideSummary>> {
   const out: Record<string, GuideSummary> = {};
   await Promise.all(
     Object.entries(index?.prs ?? {}).map(async ([key, id]) => {
-      out[key] = guideSummary((await harness.snapshot(PrDoc, id as unknown as ConversationId, ctx))?.guide ?? { status: "none" });
+      out[key] = guideSummary((await harness.snapshot(PrDoc, id, ctx))?.guide ?? { status: "none" });
     }),
   );
   return out;
 }
 
-async function ensureConversation(details: PrDetails): Promise<Conversation> {
-  const existing = await conversationFor(details.key);
-  if (existing) {
-    // Keep the shas current so tools read the PR as it is now.
-    await existing.commit(async (tx) => {
-      const doc = await tx.doc(PrDoc, existing.id);
-      doc.baseSha = details.baseSha;
-      doc.headSha = details.headSha;
-    }, ctx);
-    return existing;
-  }
-  const conversation = await harness.createConversation(
-    {
-      ownership: { kind: "ownerless" },
-      agent: { model: MODEL, thinkingLevel: "high" },
-    },
-    ctx,
-  );
-  await conversation.commit(async (tx) => {
-    const doc = await tx.doc(PrDoc, conversation.id);
-    Object.assign(doc, { key: details.key, repo: details.repo, number: details.number, baseSha: details.baseSha, headSha: details.headSha });
-    (await tx.doc(ReviewIndex)).prs[details.key] = conversation.id as unknown as number;
+/** Create and index together: a first chat, guide and model choice can arrive concurrently. */
+async function ensureConversation(details: PrDetails, change?: { model: string; confirmed: boolean }) {
+  const id = await harness.commit(async (tx) => {
+    const index = await tx.doc(ReviewIndex);
+    const existing = index.prs[details.key];
+    const id = existing ?? (await tx.createConversation({ ownership: { kind: "ownerless" } })).id;
+    const doc = await tx.doc(PrDoc, id);
+    if (existing !== undefined && change) {
+      const live = await tx.doc(LiveDoc, id);
+      if (!change.confirmed || doc.guide.status === "running" || live.run || live.compactions || (await tx.doc(InboxDoc, id)).items.length)
+        return;
+      await configure(tx, id, { model: modelRef(change.model) });
+      return id;
+    }
+    if (existing === undefined) {
+      await configure(tx, id, { model: modelRef(change?.model ?? defaultModel()), thinkingLevel: "high" });
+      index.prs[details.key] = id;
+      Object.assign(doc, { key: details.key, repo: details.repo, number: details.number });
+    }
+    doc.baseSha = details.baseSha;
+    doc.headSha = details.headSha;
+    return id;
   }, ctx);
-  return conversation;
+  return id === undefined ? undefined : harness.conversation(id, ctx);
+}
+
+export async function switchModel(repo: string, number: number, model: string, confirmed: boolean) {
+  return ensureConversation(await prDetails(repo, number), { model, confirmed });
 }
 
 function prContext(details: PrDetails, includePatch: boolean): string {
@@ -334,6 +324,7 @@ async function markFailed(conversation: Conversation, error: string) {
 export async function startGuide(key: string, repo: string, number: number) {
   const details = await prDetails(repo, number, true);
   const conversation = await ensureConversation(details);
+  if (!conversation) throw new Error("Review conversation unavailable.");
   const state = await prState(conversation);
   if (state?.guide.status === "running") return conversation;
   const rerun = state?.guide.status === "ready" || state?.guide.status === "failed";
@@ -359,6 +350,7 @@ ${prContext(details, true)}`;
 export async function chat(key: string, repo: string, number: number, message: string) {
   let conversation = await conversationFor(key);
   if (!conversation) conversation = await ensureConversation(await prDetails(repo, number));
+  if (!conversation) throw new Error("Review conversation unavailable.");
   const empty = (await conversation.entries({}, 1, undefined, ctx)).items.length === 0;
   // A chat that starts before any guide still needs to know what PR it is about.
   const content = empty ? `${prContext(await prDetails(repo, number), false)}\n\n${message}` : message;
@@ -378,7 +370,7 @@ export async function resumeGuides() {
   harness.resume();
   const index = await harness.snapshot(ReviewIndex, ctx);
   for (const id of Object.values(index?.prs ?? {})) {
-    const conversation = await harness.conversation(id as unknown as ConversationId, ctx);
+    const conversation = await harness.conversation(id, ctx);
     if (conversation && (await prState(conversation))?.guide.status === "running") void settleGuide(conversation);
   }
 }

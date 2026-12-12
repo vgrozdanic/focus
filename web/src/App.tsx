@@ -52,6 +52,8 @@ export function App() {
   const prs = usePrList();
   const status = useAsync(() => api.status(), []);
   const review = useReview(selected);
+  const models = status.data?.models;
+  const modelUnavailable = !!models && !!prs.data && !models.some((m) => m.id === prs.data?.defaultModel);
   const left = usePanel("sidebar", { width: 320, min: 220, max: 560 });
   const right = usePanel("chat", { width: 420, min: 300, max: 900 });
   useShortcut("b", left.toggle);
@@ -151,7 +153,7 @@ export function App() {
             refreshing={prs.refreshing}
             error={prs.error}
             viewer={status.data?.viewer}
-            claude={status.data?.claude}
+            modelUnavailable={modelUnavailable}
             selected={selected ?? route.issue}
             onSelect={select}
             onRefresh={prs.refresh}
@@ -162,16 +164,16 @@ export function App() {
       )}
       <main className="relative flex min-w-0 flex-1 flex-col">
         {route.settings ? (
-          <SettingsView list={prs.data} />
+          <SettingsView list={prs.data} models={models} />
         ) : route.issue ? (
           <IssueView key={route.issue} issueKey={route.issue} />
         ) : selected ? (
-          <PrView key={selected} prKey={selected} review={review} step={step} onStep={setStep} />
+          <PrView key={selected} prKey={selected} models={models} defaultModel={prs.data?.defaultModel} review={review} step={step} onStep={setStep} />
         ) : (
           <InboxHome
             list={prs.data}
             viewer={status.data?.viewer}
-            claude={status.data?.claude}
+            modelUnavailable={modelUnavailable}
             refreshing={prs.refreshing}
             error={prs.error}
             onRefresh={prs.refresh}

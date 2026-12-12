@@ -1,22 +1,27 @@
 import { ArrowLeft, ArrowRight, Check, ExternalLink, FoldVertical, Loader2, RotateCcw, Square, UnfoldVertical } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { finishedGuide } from "../../shared/guide.ts";
-import type { FinishedGuide, Guide, GuideConcern, PrDetails, PrDiscussion, ReviewThread, ReviewView, Severity } from "../../shared/types.ts";
+import type { FinishedGuide, Guide, GuideConcern, ModelOption, PrDetails, PrDiscussion, ReviewThread, ReviewView, Severity } from "../../shared/types.ts";
 import { api, timeAgo, useAsync, useDiscussion, useLocal } from "./api.ts";
 import { Conversation, ReviewStatus } from "./Discussion.tsx";
 import { DiscussionActions, DraftsContext, ReviewButton, useDraftStore } from "./Write.tsx";
 import { FilesView, useViewed } from "./Files.tsx";
 import { contentsLoader, DiffSettings, FileDiffView, type LoadedFiles, useParsedPatch } from "./Diff.tsx";
+import { ModelPicker } from "./ModelPicker.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
 export function PrView({
   prKey,
   review,
+  models,
+  defaultModel,
   step,
   onStep,
 }: {
   prKey: string;
+  models?: ModelOption[];
+  defaultModel?: string;
   review?: ReviewView;
   step: number;
   onStep: (step: number) => void;
@@ -97,6 +102,11 @@ export function PrView({
           <span>{details.repo}</span>
           <span>·</span>
           <span>opened {timeAgo(details.createdAt)} ago</span>
+          {review?.key === prKey && models && defaultModel && (
+            <ModelPicker label="PR model" models={models} value={review.model ?? defaultModel}
+              disabled={review.busy || guideState?.status === "running"} confirmHistory={!!review.conversationId}
+              onChange={(model) => api.switchModel(prKey, model, !!review.conversationId)} />
+          )}
         </div>
         {discussion && (
           <div className="mt-2">

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import type { GuideSummary, InboxItem, IssueDetails, PrDetails, PrDiscussion, PrList, ReviewView, Settings } from "../../shared/types.ts";
+import type { GuideSummary, InboxItem, ModelOption, IssueDetails, PrDetails, PrDiscussion, PrList, ReviewView, Settings } from "../../shared/types.ts";
 
 export type PrListView = PrList & {
+  defaultModel: string;
   guides: Record<string, GuideSummary>;
   inbox: InboxItem[];
   /** Auto-guides waiting for a free slot. */
@@ -24,7 +25,7 @@ const post = (path: string, body?: unknown) =>
 export const prPath = (key: string) => key.replace("#", "/");
 
 export const api = {
-  status: () => request<{ viewer: string; claude: { loggedIn: boolean; plan?: string; model: string } }>("/api/status"),
+  status: () => request<{ viewer: string; models: ModelOption[] }>("/api/status"),
   prs: (refresh = false) => request<PrListView>(`/api/prs${refresh ? "?refresh=1" : ""}`),
   pr: (key: string) => request<PrDetails>(`/api/prs/${prPath(key)}`),
   discussion: (key: string, refresh = false) => request<PrDiscussion>(`/api/prs/${prPath(key)}/discussion${refresh ? "?refresh=1" : ""}`),
@@ -49,6 +50,7 @@ export const api = {
   saveSettings: (settings: Settings) =>
     request<Settings>("/api/settings", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(settings) }),
   backfill: (group: string) => post(`/api/settings/backfill`, { group }) as Promise<{ queued: number }>,
+  switchModel: (key: string, model: string, confirmed: boolean) => post(`/api/reviews/${prPath(key)}/model`, { model, confirmed }),
   startGuide: (key: string) => post(`/api/reviews/${prPath(key)}/guide`),
   chat: (key: string, text: string) => post(`/api/reviews/${prPath(key)}/chat`, { text }),
   abort: (key: string) => post(`/api/reviews/${prPath(key)}/abort`),

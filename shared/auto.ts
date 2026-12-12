@@ -53,6 +53,7 @@ export function stampRules(before: Settings, next: Settings): Settings {
   const keys = new Set([...inbox.teams, ...Object.keys(before.autoGuide.groups)]);
   return {
     inbox,
+    ...(next.model ? { model: next.model } : {}),
     autoGuide: {
       ...next.autoGuide,
       enabled,

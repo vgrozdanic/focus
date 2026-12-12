@@ -1,6 +1,8 @@
 // Flattens a Pi Durable conversation view (immutable entries + the live `pi.live` document) into chat items.
+import type { AgentState } from "@earendil-works/pi-durable";
 import type { ChatItem } from "../shared/types.ts";
 import { GUIDE_MARKER } from "./agent.ts";
+import { modelKey } from "./models.ts";
 
 type Part = { type: string; text?: string; thinking?: string; id?: string; name?: string; arguments?: unknown };
 type Message = { role: string; content: string | Part[]; toolCallId?: string; isError?: boolean };
@@ -31,6 +33,7 @@ function pushAssistant(items: ChatItem[], id: string, content: Part[], streaming
 }
 
 export function toChat(view: { entries: readonly unknown[]; docs: Record<string, unknown> }): {
+  model?: string;
   chat: ChatItem[];
   busy: boolean;
   error?: string;
@@ -76,7 +79,9 @@ export function toChat(view: { entries: readonly unknown[]; docs: Record<string,
     items.push({ kind: "user", id: `queued:${queued.id}`, text: text.includes("</pr>") ? text.slice(text.lastIndexOf("</pr>") + 5).trim() : text, queued: true });
   }
   const failure = live.runFailure;
+  const model = (view.docs["pi.agent"] as AgentState | undefined)?.model;
   return {
+    model: model && modelKey(model),
     chat: items,
     busy: live.run !== undefined,
     error: failure && !live.run ? `Last run failed: ${failure.reason}${failure.detail ? ` (${failure.detail})` : ""}` : undefined,

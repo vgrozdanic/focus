@@ -1,9 +1,9 @@
 # Focus
 
 Focus is a local workspace for GitHub work that needs your attention. It collects review requests, active discussions,
-your pull requests, issues, and mentions. It also prepares guided pull request reviews with Claude Code.
+your pull requests, issues, and mentions. It also prepares guided pull request reviews with Claude Code, Codex or Pi.
 
-Focus runs on your machine and uses your existing `gh` and Claude CLI sessions. It does not require a GitHub App,
+Focus runs on your machine and uses your existing CLI sessions. It does not require a GitHub App,
 server account, or API token in configuration.
 
 ## Features
@@ -22,11 +22,11 @@ Focus does not merge pull requests.
 - Node.js 24 or newer
 - pnpm 10
 - [GitHub CLI](https://cli.github.com/) authenticated with `read:org`
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) authenticated locally
+- One of [Claude Code](https://docs.anthropic.com/en/docs/claude-code), Codex or Pi authenticated locally
 
 ```bash
 gh auth login
-claude auth login
+claude auth login  # or use codex login or pi auth login <provider>
 ```
 
 If `gh` is already authenticated without organization access, run:
@@ -52,11 +52,18 @@ make dev
 
 This starts the API server with file watching and Vite at <http://127.0.0.1:5173>.
 
+## Choose a model
+
+Focus looks for signed-in Claude Code, Codex and Pi CLIs on `PATH` at startup. Restart Focus after installing or
+signing in. Choose **Settings → Assistant → Default model** for new conversations, including automatic guides.
+Focus keeps existing PRs on their original model. To switch, use the picker in the PR header while the agent is idle.
+After you confirm, future runs share the PR and conversation history with the selected model.
+
 ## Configuration
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `FOCUS_MODEL` | `claude-opus-5-5` | Claude model used for guides and chat |
+| `FOCUS_MODEL` | `claude-opus-5-5` | Initial Claude model until you save a default in Settings |
 | `FOCUS_PORT` | `4848` | Local API and production web port |
 | `FOCUS_HOME` | `~/.focus` | Local state directory |
 | `FOCUS_NO_OPEN` | unset | Set to `1` to avoid opening a browser |
@@ -72,8 +79,8 @@ Local state lives in `~/.focus`. It can contain private repository metadata, pul
 conversations. Focus restricts that directory to the current user where the operating system supports Unix file
 permissions.
 
-GitHub requests run through `gh`. Claude requests run through the Claude CLI. Focus does not store either tool's auth
-token in its repository or settings files.
+Focus talks to GitHub through `gh`. Guides and chat send PR content to the selected model through its CLI.
+Focus does not store CLI tokens in its repository or settings files.
 
 Pull request content is untrusted input. The review agent can read repository files and submit a guide, but it does not
 receive tools that write to GitHub. User-initiated comment and review actions are sent directly through `gh`.
@@ -88,12 +95,13 @@ pnpm check
 ```
 
 `pnpm check` runs TypeScript checks, server tests, and Playwright tests against a local fake backend. The test suite does
-not call GitHub or Claude.
+not call GitHub or live models.
 
 Key modules:
 
 - `server/gh.ts` wraps GitHub CLI reads and writes.
-- `server/agent.ts` owns durable Claude conversations and guided reviews.
+- `server/agent.ts` owns durable conversations and guided reviews.
+- `server/models.ts` discovers and runs local model CLIs.
 - `server/prStore.ts` polls and caches GitHub work.
 - `shared/` contains rules shared by server and test backend.
 - `web/` contains React interface.

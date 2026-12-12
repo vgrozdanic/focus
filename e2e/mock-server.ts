@@ -68,7 +68,8 @@ const resetPrs = () => {
 };
 resetPrs();
 
-type State = { guide: GuideState; chat: ChatItem[]; busy: boolean; hold: boolean; queue: string[]; received: string[] };
+const defaultModel = () => settings.model ?? "claude-code/claude-opus-5-5";
+type State = { model?: string; guide: GuideState; chat: ChatItem[]; busy: boolean; hold: boolean; queue: string[]; received: string[] };
 let state: State;
 let seq = 0;
 const listeners = new Set<() => void>();
@@ -83,6 +84,7 @@ function reset(opts: { guide?: "none" | "ready" | "stale" | "running" | "failed"
   resetPrs();
   const guide = opts.guide ?? "ready";
   state = {
+    model: guide === "none" ? undefined : defaultModel(),
     guide:
       guide === "ready"
         ? { status: "ready", headSha: PR.headSha, guide: GUIDE, finishedAt: Date.now() }
@@ -110,7 +112,7 @@ function reset(opts: { guide?: "none" | "ready" | "stale" | "running" | "failed"
 }
 reset();
 
-const view = (): ReviewView => ({ key: KEY, conversationId: 1, guide: state.guide, chat: state.chat, busy: state.busy });
+const view = (): ReviewView => ({ key: KEY, model: state.model, conversationId: state.model ? 1 : undefined, guide: state.guide, chat: state.chat, busy: state.busy });
 
 /**
  * Guide state goes through the same check Pi Durable applies to every commit: strict JSON, no `undefined` values. A
@@ -161,7 +163,7 @@ const guides = () => ({
   [KEY]: guideSummary(state.guide),
   ...Object.fromEntries(Object.entries(otherGuides).map(([k, g]) => [k, guideSummary(g)])),
 });
-const prsBody = () => ({ ...prList, guides: guides(), inbox: computeInbox(prList, guides(), seen, settings.inbox), autoQueued: [...autoQueue] });
+const prsBody = () => ({ ...prList, defaultModel: defaultModel(), guides: guides(), inbox: computeInbox(prList, guides(), seen, settings.inbox), autoQueued: [...autoQueue] });
 
 /** The auto-guide runner, as in server/auto.ts: queue matching PRs, run up to maxConcurrent. */
 function runAuto(extra: string[] = []) {
@@ -301,11 +303,19 @@ app.get("/api/reviews/:owner/:repo/:number/events", (c) =>
     listeners.delete(push);
   }),
 );
+app.post("/api/reviews/:owner/:repo/:number/model", async (c) => {
+  const { model, confirmed } = await c.req.json();
+  if (state.busy || (state.model && !confirmed)) return c.json({ error: "Review changed or busy." }, 409);
+  state.model = model;
+  changed();
+  return c.json({ ok: true });
+});
 app.post("/api/reviews/:owner/:repo/:number/guide", (c) => {
   startScriptedGuide();
   return c.json({ ok: true });
 });
 function startScriptedGuide() {
+  state.model ??= defaultModel();
   setGuide({ status: "running", headSha: PR.headSha, startedAt: Date.now(), ...withLast(finishedGuide(state.guide)) });
   state.busy = true;
   state.chat.push({ kind: "user", id: `u:${++seq}`, text: "Prepare a guided review", hidden: true });
@@ -326,6 +336,7 @@ function startScriptedGuide() {
 }
 app.post("/api/reviews/:owner/:repo/:number/chat", async (c) => {
   const { text } = await c.req.json<{ text: string }>();
+  state.model ??= defaultModel();
   state.received.push(text);
   if (state.busy) {
     state.queue.push(text);

@@ -2,18 +2,16 @@
 import { Loader2, Play, User, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { existingWithoutGuide, PERSONAL, ruleFor } from "../../shared/auto.ts";
-import type { Settings } from "../../shared/types.ts";
+import type { ModelOption, Settings } from "../../shared/types.ts";
 import { api, type PrListView, timeAgo } from "./api.ts";
+import { ModelPicker } from "./ModelPicker.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 
-export function SettingsView({ list }: { list?: PrListView }) {
+export function SettingsView({ list, models }: { list?: PrListView; models?: ModelOption[] }) {
   const [settings, setSettings] = useState<Settings>();
   const [teams, setTeams] = useState<{ key: string; name: string }[]>();
   const [error, setError] = useState<string>();
   const [running, setRunning] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<Awaited<ReturnType<typeof api.status>>>();
-  useEffect(() => void api.status().then(setStatus, () => {}), []);
-
   useEffect(() => {
     api.settings().then(setSettings, (e) => setError(String(e.message ?? e)));
     api.teams().then(setTeams, () => setTeams([]));
@@ -137,7 +135,7 @@ export function SettingsView({ list }: { list?: PrListView }) {
               />
               <span>
                 Prepare a guided review for each new request in your inbox groups
-                <span className="block text-xs text-muted-foreground">Requests that arrive from then on; runs use your Claude subscription.</span>
+                <span className="block text-xs text-muted-foreground">Requests that arrive from then on; runs use your selected model.</span>
               </span>
             </label>
             <label className="flex items-center gap-2">
@@ -179,13 +177,19 @@ export function SettingsView({ list }: { list?: PrListView }) {
 
         <section aria-label="Assistant" className="mt-10">
           <h3 className="text-sm font-semibold">Assistant</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {status
-              ? status.claude.loggedIn
-                ? `Guides and questions run on ${status.claude.model} through your Claude CLI login (${status.claude.plan ?? "subscription"}), as @${status.viewer} on GitHub.`
-                : "The Claude CLI is not logged in. Run claude in a terminal to log in."
-              : "…"}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            Default model
+            {models && list && (
+              <ModelPicker label="Default model" models={models} value={settings.model ?? list.defaultModel}
+                onChange={async (model) => setSettings(await api.saveSettings({ ...settings, model }))} />
+            )}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Applies to new PR conversations, including automatic guides. Change an existing PR’s model in its header.
           </p>
+          {models?.length === 0 && <p className="mt-1 text-xs text-warning">
+            Sign in to Claude Code, Codex or Pi, then restart Focus to detect models.
+          </p>}
         </section>
 
         <section aria-label="Sync" className="mt-10">
