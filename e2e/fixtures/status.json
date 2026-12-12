@@ -1,0 +1,9 @@
+{
+  "viewer": "octocat",
+  "claude": {
+    "available": true,
+    "loggedIn": true,
+    "plan": "max",
+    "model": "claude-opus-5-5"
+  }
+}

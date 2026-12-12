@@ -1,0 +1,39 @@
+{
+  "key": "acme/widgets#42",
+  "repo": "acme/widgets",
+  "number": 42,
+  "title": "fix(parser): Prefer response field in tool output",
+  "body": "Tool response objects can use either `response` or the legacy `result` field. This change prefers `response` while preserving the fallback.\n\nCloses #41.",
+  "url": "https://github.invalid/acme/widgets/pull/42",
+  "author": "review-bot",
+  "baseRef": "main",
+  "headRef": "fix/response-field",
+  "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "additions": 28,
+  "deletions": 21,
+  "changedFiles": 2,
+  "draft": false,
+  "createdAt": "2026-01-10T13:02:58Z",
+  "files": [
+    {
+      "path": "src/messages/normalize.ts",
+      "additions": 8,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "tests/messages/normalize.test.ts",
+      "additions": 20,
+      "deletions": 20,
+      "changeType": "MODIFIED"
+    }
+  ],
+  "labels": [
+    "parser"
+  ],
+  "commits": [
+    "fix(parser): Prefer response field in tool output"
+  ],
+  "patch": "diff --git a/src/messages/normalize.ts b/src/messages/normalize.ts\nindex 1111111..2222222 100644\n--- a/src/messages/normalize.ts\n+++ b/src/messages/normalize.ts\n@@ -265,7 +265,14 @@\n export function joinToolResponses(parts: ToolResponse[]): string {\n   if (!parts.length) return \"\";\n \n-  return parts.map((part) => String(part.result ?? \"\")).join(\"\\n\");\n+  return parts.map(responseText).join(\"\\n\");\n+}\n+\n+export type ToolResponse = { response?: unknown; result?: unknown };\n+\n+export function responseText(part: ToolResponse): string {\n+  // Prefer response; legacy producers still send result.\n+  return String(part.response ?? part.result ?? \"\");\n }\n // implementation context line 270\n // implementation context line 271\ndiff --git a/tests/messages/normalize.test.ts b/tests/messages/normalize.test.ts\nindex 3333333..4444444 100644\n--- a/tests/messages/normalize.test.ts\n+++ b/tests/messages/normalize.test.ts\n@@ -52,26 +52,26 @@\n // test context line 52\n // test context line 53\n // test context line 54\n-// test context line 55\n-// test context line 56\n-// test context line 57\n-// test context line 58\n-// test context line 59\n-// test context line 60\n-// test context line 61\n-// test context line 62\n-// test context line 63\n-// test context line 64\n-// test context line 65\n-// test context line 66\n-// test context line 67\n-// test context line 68\n-// test context line 69\n-// test context line 70\n-// test context line 71\n-// test context line 72\n-// test context line 73\n-// test context line 74\n+describe(\"responseText\", () => {\n+  it(\"reads response\", () => {\n+    const part = {\n+      response: \"rainy, 57°F\",\n+    };\n+    expect(responseText(part)).toBe(\"rainy, 57°F\");\n+  });\n+\n+  it(\"falls back to result\", () => {\n+    const part = {\n+      result: \"sunny, 72°F\",\n+    };\n+    expect(responseText(part)).toBe(\"sunny, 72°F\");\n+  });\n+\n+  it(\"prefers response\", () => {\n+    const part = { response: \"new\", result: \"legacy\" };\n+    expect(responseText(part)).toBe(\"new\");\n+  });\n+});\n // test context line 75\n // test context line 76\n // test context line 77\n"
+}

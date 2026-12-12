@@ -1,0 +1,159 @@
+{
+  "decision": "CHANGES_REQUESTED",
+  "verdicts": [
+    {
+      "author": {
+        "login": "octocat"
+      },
+      "state": "APPROVED",
+      "at": "2026-01-11T09:15:17Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#pullrequestreview-1"
+    },
+    {
+      "author": {
+        "login": "reviewer-b"
+      },
+      "state": "CHANGES_REQUESTED",
+      "at": "2026-01-11T10:02:00Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#pullrequestreview-2"
+    }
+  ],
+  "pending": [
+    "runtime"
+  ],
+  "timeline": [
+    {
+      "kind": "comment",
+      "id": "ic1",
+      "author": {
+        "login": "issue-linker"
+      },
+      "body": "Linked tracking issue: **ACME-41**",
+      "createdAt": "2026-01-10T13:03:07Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#issuecomment-1"
+    },
+    {
+      "kind": "comment",
+      "id": "ic2",
+      "author": {
+        "login": "reviewer-c"
+      },
+      "body": "Do we also need to handle `tool_result` parts?\n\n- `output`\n- `result`",
+      "createdAt": "2026-01-11T08:00:00Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#issuecomment-2"
+    },
+    {
+      "kind": "review",
+      "state": "APPROVED",
+      "id": "rv1",
+      "author": {
+        "login": "octocat"
+      },
+      "body": "",
+      "createdAt": "2026-01-11T09:15:17Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#pullrequestreview-1"
+    },
+    {
+      "kind": "review",
+      "state": "CHANGES_REQUESTED",
+      "id": "rv2",
+      "author": {
+        "login": "reviewer-b"
+      },
+      "body": "The fallback order should match the parser contract, see inline.",
+      "createdAt": "2026-01-11T10:02:00Z",
+      "url": "https://github.invalid/acme/widgets/pull/42#pullrequestreview-2"
+    }
+  ],
+  "threads": [
+    {
+      "id": "t1",
+      "path": "src/messages/normalize.ts",
+      "line": 272,
+      "startLine": 271,
+      "originalLine": 272,
+      "side": "RIGHT",
+      "resolved": false,
+      "outdated": false,
+      "comments": [
+        {
+          "id": "11",
+          "author": {
+            "login": "reviewer-b"
+          },
+          "body": "Shouldn't response win over result here?",
+          "createdAt": "2026-01-11T10:00:00Z",
+          "url": "https://github.invalid/acme/widgets/pull/42#discussion_r11"
+        },
+        {
+          "id": "12",
+          "author": {
+            "login": "review-bot"
+          },
+          "body": "Good point, swapping the order.",
+          "createdAt": "2026-01-11T10:30:00Z",
+          "url": "https://github.invalid/acme/widgets/pull/42#discussion_r12"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "path": "tests/messages/normalize.test.ts",
+      "line": 60,
+      "originalLine": 60,
+      "side": "RIGHT",
+      "resolved": true,
+      "outdated": false,
+      "comments": [
+        {
+          "id": "21",
+          "author": {
+            "login": "octocat"
+          },
+          "body": "nit: name this test after the field",
+          "createdAt": "2026-01-11T09:00:00Z",
+          "url": "https://github.invalid/acme/widgets/pull/42#discussion_r21"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "path": "src/messages/normalize.ts",
+      "line": 268,
+      "originalLine": 268,
+      "side": "LEFT",
+      "resolved": false,
+      "outdated": false,
+      "comments": [
+        {
+          "id": "31",
+          "author": {
+            "login": "reviewer-c"
+          },
+          "body": "Was anything else relying on the old behavior?",
+          "createdAt": "2026-01-11T09:30:00Z",
+          "url": "https://github.invalid/acme/widgets/pull/42#discussion_r31"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "path": "src/messages/normalize.ts",
+      "originalLine": 120,
+      "side": "RIGHT",
+      "resolved": false,
+      "outdated": true,
+      "comments": [
+        {
+          "id": "41",
+          "author": {
+            "login": "reviewer-b"
+          },
+          "body": "This helper moved. Is the old call site gone?",
+          "createdAt": "2026-01-10T09:30:00Z",
+          "url": "https://github.invalid/acme/widgets/pull/42#discussion_r41"
+        }
+      ]
+    }
+  ]
+}

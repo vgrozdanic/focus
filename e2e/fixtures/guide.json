@@ -1,0 +1,45 @@
+{
+  "summary": "The parser read only the legacy `result` field from tool response objects. The new `responseText` helper prefers `response` and falls back to `result`. Tests cover both field names.",
+  "risk": "low",
+  "riskReason": "The change is local, preserves legacy behavior, and adds focused coverage.",
+  "steps": [
+    {
+      "title": "Read the response fallback",
+      "explanation": "`joinToolResponses` now delegates field selection to `responseText`. The helper prefers the current field and preserves the legacy fallback.",
+      "files": [
+        "src/messages/normalize.ts"
+      ],
+      "checklist": [
+        "`response` wins when both fields exist.",
+        "A missing value still renders as an empty string."
+      ],
+      "concerns": [
+        {
+          "severity": "minor",
+          "file": "src/messages/normalize.ts",
+          "line": 275,
+          "comment": "Object values are converted with `String`, which produces `[object Object]`. Consider JSON serialization when structured responses should remain readable."
+        }
+      ]
+    },
+    {
+      "title": "Check the tests cover both field names",
+      "explanation": "Tests exercise current and legacy response shapes, plus precedence when both fields exist.",
+      "files": [
+        "tests/messages/normalize.test.ts"
+      ],
+      "checklist": [
+        "The tests lock in response-first precedence."
+      ],
+      "concerns": [
+        {
+          "severity": "nit",
+          "file": "tests/messages/normalize.test.ts",
+          "line": 73,
+          "comment": "Add a case with neither field so empty output remains explicit."
+        }
+      ]
+    }
+  ],
+  "skippable": []
+}

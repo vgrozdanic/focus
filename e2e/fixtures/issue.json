@@ -1,0 +1,39 @@
+{
+  "kind": "issue",
+  "key": "acme/server#77",
+  "repo": "acme/server",
+  "number": 77,
+  "title": "Migration error after upgrading two versions",
+  "url": "https://github.invalid/acme/server/issues/77",
+  "author": "alice",
+  "createdAt": "2026-01-01T09:49:14Z",
+  "updatedAt": "2026-01-02T18:24:17Z",
+  "labels": [
+    "bug"
+  ],
+  "body": "The upgrade fails while applying the final migration.\n\n```text\nMigration dependency is missing\n```",
+  "state": "OPEN",
+  "assignees": [
+    "octocat"
+  ],
+  "comments": [
+    {
+      "id": "c1",
+      "author": {
+        "login": "bob"
+      },
+      "body": "I can reproduce this from version 2.4.",
+      "createdAt": "2026-01-02T10:00:00Z",
+      "url": "https://github.invalid/acme/server/issues/77#issuecomment-1"
+    },
+    {
+      "id": "c2",
+      "author": {
+        "login": "octocat"
+      },
+      "body": "Thanks. I am checking the migration order.",
+      "createdAt": "2026-01-02T11:00:00Z",
+      "url": "https://github.invalid/acme/server/issues/77#issuecomment-2"
+    }
+  ]
+}

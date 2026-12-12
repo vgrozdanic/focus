@@ -1,0 +1,66 @@
+[
+  {
+    "issue": {
+      "kind": "issue",
+      "key": "acme/server#77",
+      "repo": "acme/server",
+      "number": 77,
+      "title": "Migration error after upgrading two versions",
+      "url": "https://github.invalid/acme/server/issues/77",
+      "author": "alice",
+      "createdAt": "2026-01-01T09:49:14Z",
+      "updatedAt": "-1h",
+      "labels": [
+        "bug"
+      ]
+    },
+    "assignedAt": "-2h",
+    "mentioned": {
+      "by": "maintainer",
+      "at": "-20d"
+    },
+    "myLastAt": "-30d",
+    "others": [
+      {
+        "login": "bob",
+        "at": "-1h"
+      }
+    ]
+  },
+  {
+    "issue": {
+      "kind": "issue",
+      "key": "acme/auth#88",
+      "repo": "acme/auth",
+      "number": 88,
+      "title": "Project transfer needs a new maintainer",
+      "url": "https://github.invalid/acme/auth/issues/88",
+      "author": "octocat",
+      "createdAt": "2026-01-02T19:18:25Z",
+      "updatedAt": "-3h",
+      "labels": []
+    },
+    "mentioned": {
+      "by": "carol",
+      "at": "-3h"
+    },
+    "myLastAt": "-5d",
+    "others": []
+  },
+  {
+    "issue": {
+      "kind": "issue",
+      "key": "acme/legacy#47",
+      "repo": "acme/legacy",
+      "number": 47,
+      "title": "Add reviews to backend",
+      "url": "https://github.invalid/acme/legacy/issues/47",
+      "author": "dave",
+      "createdAt": "2023-09-11T18:54:40Z",
+      "updatedAt": "2024-06-04T21:00:06Z",
+      "labels": []
+    },
+    "assignedAt": "-400d",
+    "others": []
+  }
+]

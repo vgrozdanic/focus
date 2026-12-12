@@ -1,0 +1,27 @@
+[
+  {
+    "pr": {
+      "key": "acme/widgets#60",
+      "repo": "acme/widgets",
+      "number": 60,
+      "title": "ref(db): Drop an unused index",
+      "url": "https://github.invalid/acme/widgets/pull/60",
+      "draft": false,
+      "author": "review-bot",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "000000000000000000000000000000000000003c",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-10T14:17:47Z",
+    "others": [
+      {
+        "login": "alice",
+        "at": "2026-01-10T17:08:14Z"
+      }
+    ]
+  }
+]

@@ -1,0 +1,214 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+@source "../../node_modules/streamdown/dist/*.js";
+
+/*
+ * Colour tokens. A tool, not a showcase: neutral greys carry the UI, one quiet blue marks focus, selection and links,
+ * and red/green/amber appear only where they mean something (deletions, approvals, warnings). Primary buttons are
+ * plain foreground-on-background, as in GitHub/Linear, not a coloured brand fill.
+ */
+:root {
+  --background: oklch(0.995 0 0);
+  --foreground: oklch(0.21 0.004 260);
+  --card: oklch(0.985 0.001 260);
+  --muted: oklch(0.955 0.002 260);
+  --muted-foreground: oklch(0.52 0.008 260);
+  --accent: oklch(0.945 0.003 260);
+  --border: oklch(0.92 0.003 260);
+  --brand: oklch(0.53 0.14 255);
+  --brand-foreground: oklch(0.99 0 0);
+  --success: oklch(0.52 0.13 150);
+  --warning: oklch(0.58 0.13 70);
+  --error: oklch(0.55 0.18 27);
+  --sidebar: oklch(0.975 0.001 260);
+  color-scheme: light;
+}
+
+/* Dark: from the system unless a theme was picked in the command palette (`data-theme`, see theme.ts). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: oklch(0.175 0.002 260);
+    --foreground: oklch(0.9 0.003 260);
+    --card: oklch(0.195 0.002 260);
+    --muted: oklch(0.23 0.003 260);
+    --muted-foreground: oklch(0.63 0.006 260);
+    --accent: oklch(0.245 0.003 260);
+    --border: oklch(0.255 0.003 260);
+    --brand: oklch(0.7 0.11 250);
+    --brand-foreground: oklch(0.18 0.01 250);
+    --success: oklch(0.7 0.13 150);
+    --warning: oklch(0.77 0.12 75);
+    --error: oklch(0.68 0.16 27);
+    --sidebar: oklch(0.16 0.002 260);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: oklch(0.175 0.002 260);
+  --foreground: oklch(0.9 0.003 260);
+  --card: oklch(0.195 0.002 260);
+  --muted: oklch(0.23 0.003 260);
+  --muted-foreground: oklch(0.63 0.006 260);
+  --accent: oklch(0.245 0.003 260);
+  --border: oklch(0.255 0.003 260);
+  --brand: oklch(0.7 0.11 250);
+  --brand-foreground: oklch(0.18 0.01 250);
+  --success: oklch(0.7 0.13 150);
+  --warning: oklch(0.77 0.12 75);
+  --error: oklch(0.68 0.16 27);
+  --sidebar: oklch(0.16 0.002 260);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-sidebar: var(--sidebar);
+  /* The platform's own UI font: this is a desktop tool, it should feel native. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono Variable", Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Shared pieces, so every screen speaks the same visual language. */
+@layer components {
+  /* Section titles: sentence case, small and bold; no shouting caps. */
+  .section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 500;
+    background: var(--background);
+    color: var(--foreground);
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: var(--accent);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .btn-primary {
+    background: var(--foreground);
+    color: var(--background);
+    border-color: var(--foreground);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklch, var(--foreground) 85%, var(--background));
+  }
+  .btn-sm {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  /* A status label: coloured text and a dot, no tinted pill. */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  kbd {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    padding: 0 4px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--muted-foreground);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+/* A textarea inside a bordered field: the field's border shows focus, so no second ring inside it. */
+.field-input:focus-visible {
+  outline: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.prose-sm p {
+  margin: 0.6em 0;
+}
+.prose-sm code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--muted);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.prose-sm pre code {
+  background: none;
+  padding: 0;
+}
+.prose-sm ul {
+  margin: 0.5em 0;
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.prose-sm ol {
+  margin: 0.5em 0;
+  list-style: decimal;
+  padding-left: 1.25em;
+}
+
+/* Paragraph margins never add space above or below a block of prose; the layout owns that. */
+.prose-sm > :first-child,
+.prose-sm > div > :first-child {
+  margin-top: 0;
+}
+.prose-sm > :last-child,
+.prose-sm > div > :last-child {
+  margin-bottom: 0;
+}

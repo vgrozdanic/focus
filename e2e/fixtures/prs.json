@@ -1,0 +1,203 @@
+{
+  "groups": [
+    {
+      "key": "@me",
+      "name": "Requested from you",
+      "prs": [
+        {
+          "key": "acme/widgets#10",
+          "repo": "acme/widgets",
+          "number": 10,
+          "title": "feat(storage): Add archive retention setting",
+          "url": "https://github.invalid/acme/widgets/pull/10",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "000000000000000000000000000000000000000a",
+          "requestedTeams": [
+            "acme/owners"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "acme/backend",
+      "name": "backend",
+      "prs": [
+        {
+          "key": "acme/widgets#20",
+          "repo": "acme/widgets",
+          "number": 20,
+          "title": "fix(chat): remove bold formatting inside link text",
+          "url": "https://github.invalid/acme/widgets/pull/20",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "0000000000000000000000000000000000000014",
+          "requestedTeams": [
+            "acme/backend"
+          ]
+        },
+        {
+          "key": "acme/widgets#21",
+          "repo": "acme/widgets",
+          "number": 21,
+          "title": "fix(releases): Match commit authors to mappings",
+          "url": "https://github.invalid/acme/widgets/pull/21",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "0000000000000000000000000000000000000015",
+          "requestedTeams": [
+            "acme/backend"
+          ]
+        },
+        {
+          "key": "acme/widgets#22",
+          "repo": "acme/widgets",
+          "number": 22,
+          "title": "feat(accounts): Restrict attachment downloads",
+          "url": "https://github.invalid/acme/widgets/pull/22",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "0000000000000000000000000000000000000016",
+          "requestedTeams": [
+            "acme/backend"
+          ]
+        },
+        {
+          "key": "acme/widgets#23",
+          "repo": "acme/widgets",
+          "number": 23,
+          "title": "feat(bundles): Bound debug identifier lookup",
+          "url": "https://github.invalid/acme/widgets/pull/23",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "0000000000000000000000000000000000000017",
+          "requestedTeams": [
+            "acme/backend"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "acme/runtime",
+      "name": "runtime",
+      "prs": [
+        {
+          "key": "acme/widgets#42",
+          "repo": "acme/widgets",
+          "number": 42,
+          "title": "fix(parser): Prefer response field in tool output",
+          "url": "https://github.invalid/acme/widgets/pull/42",
+          "draft": false,
+          "author": "review-bot",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-10T13:02:58Z",
+          "additions": 24,
+          "deletions": 1,
+          "changedFiles": 2,
+          "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "requestedTeams": [
+            "acme/runtime"
+          ]
+        },
+        {
+          "key": "acme/widgets#43",
+          "repo": "acme/widgets",
+          "number": 43,
+          "title": "ref(ui): Centralize pagination state",
+          "url": "https://github.invalid/acme/widgets/pull/43",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "000000000000000000000000000000000000002b",
+          "requestedTeams": [
+            "acme/runtime"
+          ]
+        },
+        {
+          "key": "acme/widgets#44",
+          "repo": "acme/widgets",
+          "number": 44,
+          "title": "feat(chat): Mark filtered transcript values",
+          "url": "https://github.invalid/acme/widgets/pull/44",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "000000000000000000000000000000000000002c",
+          "requestedTeams": [
+            "acme/runtime"
+          ]
+        },
+        {
+          "key": "acme/widgets#45",
+          "repo": "acme/widgets",
+          "number": 45,
+          "title": "feat(lint): Enable safe optional chaining",
+          "url": "https://github.invalid/acme/widgets/pull/45",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "000000000000000000000000000000000000002d",
+          "requestedTeams": [
+            "acme/runtime"
+          ]
+        },
+        {
+          "key": "acme/widgets#46",
+          "repo": "acme/widgets",
+          "number": 46,
+          "title": "ref(search): Update URL parameters consistently",
+          "url": "https://github.invalid/acme/widgets/pull/46",
+          "draft": false,
+          "author": "contributor",
+          "createdAt": "2026-01-01T10:00:00Z",
+          "updatedAt": "2026-01-11T08:00:00Z",
+          "additions": 42,
+          "deletions": 7,
+          "changedFiles": 3,
+          "headSha": "000000000000000000000000000000000000002e",
+          "requestedTeams": [
+            "acme/runtime"
+          ]
+        }
+      ]
+    }
+  ],
+  "guides": {}
+}

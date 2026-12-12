@@ -1,0 +1,139 @@
+[
+  {
+    "pr": {
+      "key": "acme/widgets#51",
+      "repo": "acme/widgets",
+      "number": 51,
+      "title": "feat(rules): Add an organization kill switch",
+      "url": "https://github.invalid/acme/widgets/pull/51",
+      "draft": false,
+      "author": "octocat",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "0000000000000000000000000000000000000033",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-18T14:05:06Z",
+    "others": [
+      {
+        "login": "reviewer-c",
+        "at": "2026-01-18T16:05:06Z"
+      }
+    ],
+    "verdicts": [
+      {
+        "login": "reviewer-b",
+        "state": "APPROVED",
+        "at": "2026-01-18T17:05:06Z"
+      }
+    ],
+    "decision": "APPROVED",
+    "checks": "SUCCESS"
+  },
+  {
+    "pr": {
+      "key": "acme/widgets#52",
+      "repo": "acme/widgets",
+      "number": 52,
+      "title": "ref(rules): Split the classifier registry",
+      "url": "https://github.invalid/acme/widgets/pull/52",
+      "draft": false,
+      "author": "octocat",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "0000000000000000000000000000000000000034",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-18T14:05:06Z",
+    "others": [],
+    "verdicts": [
+      {
+        "login": "reviewer-c",
+        "state": "CHANGES_REQUESTED",
+        "at": "2026-01-18T13:05:06Z"
+      }
+    ],
+    "decision": "CHANGES_REQUESTED",
+    "checks": "FAILURE"
+  },
+  {
+    "pr": {
+      "key": "acme/widgets#53",
+      "repo": "acme/widgets",
+      "number": 53,
+      "title": "feat(api): Paginate the team members endpoint",
+      "url": "https://github.invalid/acme/widgets/pull/53",
+      "draft": false,
+      "author": "octocat",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "0000000000000000000000000000000000000035",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-18T14:05:06Z",
+    "others": [],
+    "verdicts": [
+      {
+        "login": "reviewer-b",
+        "state": "APPROVED",
+        "at": "2026-01-18T14:05:06Z"
+      }
+    ],
+    "decision": "APPROVED",
+    "checks": "SUCCESS"
+  },
+  {
+    "pr": {
+      "key": "acme/widgets#54",
+      "repo": "acme/widgets",
+      "number": 54,
+      "title": "wip: Try a faster serializer",
+      "url": "https://github.invalid/acme/widgets/pull/54",
+      "draft": true,
+      "author": "octocat",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "0000000000000000000000000000000000000036",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-18T14:05:06Z",
+    "others": [],
+    "verdicts": [],
+    "decision": "REVIEW_REQUIRED"
+  },
+  {
+    "pr": {
+      "key": "acme/widgets#55",
+      "repo": "acme/widgets",
+      "number": 55,
+      "title": "ref(api): Drop the legacy serializer",
+      "url": "https://github.invalid/acme/widgets/pull/55",
+      "draft": false,
+      "author": "octocat",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "2026-01-11T08:00:00Z",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "0000000000000000000000000000000000000037",
+      "requestedTeams": []
+    },
+    "myLastAt": "2026-01-18T14:05:06Z",
+    "others": [],
+    "verdicts": [],
+    "decision": "REVIEW_REQUIRED",
+    "checks": "PENDING"
+  }
+]

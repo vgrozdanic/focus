@@ -1,0 +1,10 @@
+node_modules
+dist
+scratch
+.DS_Store
+.env
+.env.*
+*.log
+e2e/screenshots
+e2e/results
+e2e/report

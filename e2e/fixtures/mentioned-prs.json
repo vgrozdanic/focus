@@ -1,0 +1,24 @@
+[
+  {
+    "pr": {
+      "key": "acme/widgets#61",
+      "repo": "acme/widgets",
+      "number": 61,
+      "title": "fix(issues): Keep the assignee when merging groups",
+      "url": "https://github.invalid/acme/widgets/pull/61",
+      "draft": false,
+      "author": "reviewer-c",
+      "createdAt": "2026-01-01T10:00:00Z",
+      "updatedAt": "-4h",
+      "additions": 42,
+      "deletions": 7,
+      "changedFiles": 3,
+      "headSha": "000000000000000000000000000000000000003d",
+      "requestedTeams": []
+    },
+    "mentioned": {
+      "by": "reviewer-c",
+      "at": "-4h"
+    }
+  }
+]
